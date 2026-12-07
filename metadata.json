@@ -1,0 +1,6 @@
+{
+  "name": "CivicEye AI",
+  "description": "Smart Public Issue Detection and Resolution System for reporting, AI-analyzing, mapping, and resolving municipal infrastructure issues.",
+  "requestFramePermissions": ["microphone", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

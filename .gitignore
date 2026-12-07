@@ -1,0 +1,34 @@
+# Dependencies & Build Artifacts
+node_modules/
+build/
+dist/
+coverage/
+bun.lock
+
+# Python / Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Logs & Temporary Files
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+tmp/
+.tmp/
+
+# Environment & Secrets
+.env*
+!.env.example
+*.pem
+*.key
+*service-account*.json
+*credentials*.json
+
+# Local Runtime Database, Backups, Session Secrets & Uploads
+data/
+.gmp_cache/
