@@ -1,10 +1,10 @@
 import 'dotenv/config';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
-import { createServer as createViteServer } from 'vite';
 import {
   createSessionToken,
   generateOneTimeToken,
@@ -92,7 +92,9 @@ interface AuthenticatedRequest extends Request {
 
 const DATA_ROOT = process.env.CIVICEYE_DATA_DIR
   ? path.resolve(process.env.CIVICEYE_DATA_DIR)
-  : path.resolve(process.cwd(), 'data');
+  : process.env.VERCEL
+    ? path.join(os.tmpdir(), 'civiceye-data')
+    : path.resolve(process.cwd(), 'data');
 const UPLOADS_DIR = path.join(DATA_ROOT, 'uploads');
 const PUBLIC_ASSETS_IMAGES_DIR = path.resolve(process.cwd(), 'src', 'assets', 'images');
 
@@ -389,7 +391,7 @@ function readStoredImageBase64(imageUrl: string | null): { base64: string; mimeT
   return null;
 }
 
-async function startServer() {
+export function createApiApp(): express.Express {
   const app = express();
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
@@ -2137,8 +2139,14 @@ async function startServer() {
     next(err);
   });
 
+  return app;
+}
+
+async function startServer() {
+  const app = createApiApp();
   const isProd = process.env.NODE_ENV === 'production';
   if (!isProd) {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -2158,7 +2166,9 @@ async function startServer() {
   });
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start CivicEye AI server:', err);
-  process.exit(1);
-});
+if (!process.env.VERCEL) {
+  startServer().catch((err) => {
+    console.error('Failed to start CivicEye AI server:', err);
+    process.exit(1);
+  });
+}

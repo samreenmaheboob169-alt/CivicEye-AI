@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import type { UserRole } from '../src/types.ts';
 
@@ -9,7 +10,9 @@ function resolveSessionSecret(): string {
   }
   const dataDir = process.env.CIVICEYE_DATA_DIR
     ? path.resolve(process.env.CIVICEYE_DATA_DIR)
-    : path.resolve(process.cwd(), 'data');
+    : process.env.VERCEL
+      ? path.join(os.tmpdir(), 'civiceye-data')
+      : path.resolve(process.cwd(), 'data');
   const secretPath = path.join(dataDir, '.session-secret');
   try {
     if (fs.existsSync(secretPath)) {

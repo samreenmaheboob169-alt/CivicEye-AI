@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import type {
   AnalyticsSummary,
@@ -52,7 +53,9 @@ interface DatabaseSchema {
 
 const DATA_DIR = process.env.CIVICEYE_DATA_DIR
   ? path.resolve(process.env.CIVICEYE_DATA_DIR)
-  : path.resolve(process.cwd(), 'data');
+  : process.env.VERCEL
+    ? path.join(os.tmpdir(), 'civiceye-data')
+    : path.resolve(process.cwd(), 'data');
 const BACKUPS_DIR = path.join(DATA_DIR, 'backups');
 const DB_PATH = path.join(DATA_DIR, 'civiceye-db.json');
 

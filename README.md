@@ -104,3 +104,9 @@ CivicEye AI runs as a unified full-stack Node/Express web service serving both `
    - **Start Command:** `NODE_ENV=production npm start`
    - **Healthcheck Path:** `/api/health`
 3. Add a Railway Volume mounted at `/data` and set `CIVICEYE_DATA_DIR=/data` alongside `GEMINI_API_KEY`, `SESSION_SECRET`, `APP_URL`, and optional email keys.
+
+### Option C: Deploy to Vercel
+1. Connect `samreenmaheboob169-alt/CivicEye-AI` in the [Vercel Dashboard](https://vercel.com/new) (**Import Git Repository**).
+2. Vercel reads [`vercel.json`](vercel.json) automatically (`npm run build` → `dist/`, and routes `/api/*` to the Express serverless entrypoint [`api/index.ts`](api/index.ts)).
+3. Add `SESSION_SECRET` (32+ random characters) and `GEMINI_API_KEY` (plus optional `ADMIN_PASSCODE`, `APP_URL`, `VITE_GOOGLE_MAPS_API_KEY`, and SMTP/Resend variables) in Vercel **Project Settings → Environment Variables**.
+   > **Storage Note on Vercel:** Because Vercel Serverless Functions do not provide a persistent local disk across cold starts or multiple instances, `VERCEL=1` stores JSON data/uploads inside `/tmp/civiceye-data` per warm instance (suitable for previews/demos; use Render/Railway with a persistent volume or migrate `server/store.ts` to a managed database for permanent production state).
